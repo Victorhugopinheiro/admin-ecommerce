@@ -7,6 +7,7 @@ import { useFranchise } from "../../hooks/franchise/useFranchise";
 type Size = "S" | "M" | "L" | "XL" | "XXL";
 type Category = "Men" | "Women" | "Kids";
 type Characteristic = { title: string; description: string };
+type VideoPlacement = "gallery" | "description";
 type ModelDraft = {
   name: string;
   price: string;
@@ -16,6 +17,7 @@ type ModelDraft = {
 
 const SIZES: Size[] = ["S", "M", "L", "XL", "XXL"];
 const MAX_MODELS = 30;
+const MAX_VIDEO_SIZE_BYTES = 30 * 1024 * 1024;
 
 type Errors = Partial<{
   name: string;
@@ -25,6 +27,7 @@ type Errors = Partial<{
   characteristics: string;
   sizes: string;
   models: string;
+  video: string;
 }>;
 
 function emptyModel(): ModelDraft {
@@ -38,6 +41,10 @@ const AdminAddProduct: React.FC = () => {
   const [previews, setPreviews] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [video, setVideo] = useState<File | null>(null);
+  const [videoPreview, setVideoPreview] = useState("");
+  const [videoPlacement, setVideoPlacement] =
+    useState<VideoPlacement>("gallery");
   const [category, setCategory] = useState<Category | "">("");
   const [franchise, setFranchise] = useState("");
   const [price, setPrice] = useState<string>("");
@@ -53,6 +60,7 @@ const AdminAddProduct: React.FC = () => {
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoInputRef = useRef<HTMLInputElement | null>(null);
   const hasModels = models.length > 0;
 
   useEffect(() => {
@@ -60,6 +68,16 @@ const AdminAddProduct: React.FC = () => {
     setPreviews(urls);
     return () => urls.forEach((u) => URL.revokeObjectURL(u));
   }, [images]);
+
+  useEffect(() => {
+    if (!video) {
+      setVideoPreview("");
+      return;
+    }
+    const url = URL.createObjectURL(video);
+    setVideoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [video]);
 
   const canSubmit = useMemo(() => !loading, [loading]);
 
@@ -79,6 +97,38 @@ const AdminAddProduct: React.FC = () => {
 
   function removeImage(index: number) {
     setImages((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function videoFileError(file: File): string | null {
+    if (!file.type.startsWith("video/")) {
+      return "Selecione um arquivo de vídeo.";
+    }
+    if (file.size > MAX_VIDEO_SIZE_BYTES) {
+      return "O vídeo deve ter no máximo 30MB.";
+    }
+    return null;
+  }
+
+  function onVideoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    if (videoInputRef.current) videoInputRef.current.value = "";
+    if (!file) return;
+
+    const error = videoFileError(file);
+    if (error) {
+      setVideo(null);
+      setErrors((prev) => ({ ...prev, video: error }));
+      return;
+    }
+
+    setErrors((prev) => ({ ...prev, video: undefined }));
+    setVideo(file);
+  }
+
+  function removeVideo() {
+    setVideo(null);
+    setVideoPlacement("gallery");
+    setErrors((prev) => ({ ...prev, video: undefined }));
   }
 
   function addCharacteristic() {
@@ -174,7 +224,6 @@ const AdminAddProduct: React.FC = () => {
       const value = Number(price);
       if (!price || Number.isNaN(value) || value <= 0)
         next.price = "Preço inválido.";
-      if (sizes.length === 0) next.sizes = "Selecione ao menos um tamanho.";
     } else if (models.length > MAX_MODELS) {
       next.models = "No máximo 30 modelos.";
     } else {
@@ -201,6 +250,11 @@ const AdminAddProduct: React.FC = () => {
       }
     }
 
+    if (video) {
+      const videoError = videoFileError(video);
+      if (videoError) next.video = videoError;
+    }
+
     setErrors(next);
     return Object.keys(next).length === 0;
   }
@@ -209,6 +263,8 @@ const AdminAddProduct: React.FC = () => {
     setImages([]);
     setName("");
     setDescription("");
+    setVideo(null);
+    setVideoPlacement("gallery");
     setCategory("");
     setFranchise("");
     setPrice("");
@@ -237,6 +293,10 @@ const AdminAddProduct: React.FC = () => {
         JSON.stringify(collectCharacteristics().rows)
       );
       form.append("bestseller", bestseller ? "true" : "false");
+      if (video) {
+        form.append("video", video);
+        form.append("videoPlacement", videoPlacement);
+      }
 
       if (hasModels) {
         form.append(
@@ -259,7 +319,9 @@ const AdminAddProduct: React.FC = () => {
         images[3] && form.append("image4", images[3]);
       }
 
-      const response = await api.post("/api/products/add", form);
+      const response = await api.post("/api/products/add", form, {
+        timeout: 120000,
+      });
 
       setApiMessage({
         type: "success",
@@ -370,6 +432,67 @@ const AdminAddProduct: React.FC = () => {
             rows={4}
             className="w-full max-w-[400px] max-h-[400px] rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           />
+        </div>
+
+        <div className="mb-4">
+          <label className="mb-1 block text-sm font-semibold text-slate-700">
+            Vídeo do produto
+          </label>
+          <p className="mb-3 text-xs text-slate-500">
+            Opcional. Escolha se o vídeo aparece na galeria de fotos ou na
+            descrição.
+          </p>
+          {videoPreview ? (
+            <div className="max-w-[400px]">
+              <video
+                src={videoPreview}
+                controls
+                preload="metadata"
+                className="aspect-video w-full rounded-xl bg-black"
+              />
+              <button
+                type="button"
+                onClick={removeVideo}
+                className="mt-2 h-10 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Remover vídeo
+              </button>
+              <div className="mt-3 flex flex-wrap gap-4">
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="radio"
+                    name="videoPlacement"
+                    checked={videoPlacement === "gallery"}
+                    onChange={() => setVideoPlacement("gallery")}
+                  />
+                  Na galeria de fotos
+                </label>
+                <label className="flex items-center gap-2 text-sm text-slate-700">
+                  <input
+                    type="radio"
+                    name="videoPlacement"
+                    checked={videoPlacement === "description"}
+                    onChange={() => setVideoPlacement("description")}
+                  />
+                  Na descrição
+                </label>
+              </div>
+            </div>
+          ) : (
+            <label className="inline-flex h-10 cursor-pointer items-center rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100">
+              Adicionar vídeo
+              <input
+                ref={videoInputRef}
+                type="file"
+                accept="video/*"
+                className="hidden"
+                onChange={onVideoChange}
+              />
+            </label>
+          )}
+          {errors.video && (
+            <p className="mt-1 text-xs text-red-600">{errors.video}</p>
+          )}
         </div>
 
         <div className="mb-4">
