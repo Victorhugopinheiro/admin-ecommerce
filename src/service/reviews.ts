@@ -27,12 +27,10 @@ export async function createReview(
   formData.append("productId", input.productId);
   formData.append("platform", input.platform);
   formData.append("message", input.message);
-  formData.append("date", String(input.date));
   formData.append("userName", input.userName);
 
-  if (input.media && input.mediaType) {
-    formData.append("mediaUrl", input.media);
-    formData.append("mediaType", input.mediaType);
+  if (input.media) {
+    formData.append("media", input.media);
   }
 
   if (input.userImage) {
