@@ -330,8 +330,13 @@ const AdminAddProduct: React.FC = () => {
         models.forEach((model) => {
           if (model.file) form.append("modelImages", model.file);
         });
-      } else {
-        form.append("price", String(Number(price)));
+      }
+
+      if (images.length > 0) {
+        if (!hasModels) {
+          form.append("price", String(Number(price)));
+        }
+
         images[0] && form.append("image1", images[0]);
         images[1] && form.append("image2", images[1]);
         images[2] && form.append("image3", images[2]);
