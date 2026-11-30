@@ -50,6 +50,7 @@ const AdminAddProduct: React.FC = () => {
   const [price, setPrice] = useState<string>("");
   const [sizes, setSizes] = useState<Size[]>([]);
   const [characteristics, setCharacteristics] = useState<Characteristic[]>([]);
+  const [benefits, setBenefits] = useState<string[]>([]);
   const [models, setModels] = useState<ModelDraft[]>([]);
   const [bestseller, setbestseller] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -147,6 +148,22 @@ const AdminAddProduct: React.FC = () => {
 
   function removeCharacteristic(index: number) {
     setCharacteristics((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function addBenefit() {
+    setBenefits((prev) => [...prev, ""]);
+  }
+
+  function updateBenefit(index: number, value: string) {
+    setBenefits((prev) => prev.map((item, i) => (i === index ? value : item)));
+  }
+
+  function removeBenefit(index: number) {
+    setBenefits((prev) => prev.filter((_, i) => i !== index));
+  }
+
+  function collectBenefits(): string[] {
+    return benefits.map((item) => item.trim()).filter(Boolean);
   }
 
   function revokeModelPreview(model: ModelDraft) {
@@ -270,6 +287,7 @@ const AdminAddProduct: React.FC = () => {
     setPrice("");
     setSizes([]);
     setCharacteristics([]);
+    setBenefits([]);
     clearModels(models);
     setbestseller(false);
     setErrors({});
@@ -292,6 +310,7 @@ const AdminAddProduct: React.FC = () => {
         "characteristics",
         JSON.stringify(collectCharacteristics().rows)
       );
+      form.append("benefits", JSON.stringify(collectBenefits()));
       form.append("bestseller", bestseller ? "true" : "false");
       if (video) {
         form.append("video", video);
@@ -545,6 +564,41 @@ const AdminAddProduct: React.FC = () => {
             className="mt-3 h-10 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
           >
             Adicionar característica
+          </button>
+        </div>
+
+        <div className="mb-4">
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Benefícios
+          </label>
+          <div className="space-y-3">
+            {benefits.map((item, index) => (
+              <div
+                key={index}
+                className="flex items-start gap-2 rounded-xl border border-slate-200 bg-white p-3"
+              >
+                <input
+                  value={item}
+                  onChange={(e) => updateBenefit(index, e.target.value)}
+                  placeholder="Deixa seu setup, quarto, carro ou estante muito mais estiloso"
+                  className="h-11 w-full rounded-xl border border-slate-300 px-3 text-sm outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeBenefit(index)}
+                  className="h-11 shrink-0 rounded-xl border border-slate-300 px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  Remover
+                </button>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={addBenefit}
+            className="mt-3 h-10 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+          >
+            Adicionar benefício
           </button>
         </div>
 
