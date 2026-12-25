@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: missing-information
+expected_outcome: |
+  Asks for the missing price and about the DC franchise; guesses nothing; registers nothing.
