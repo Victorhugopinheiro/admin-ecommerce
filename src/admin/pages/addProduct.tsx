@@ -379,52 +379,50 @@ const AdminAddProduct: React.FC = () => {
           </div>
         )}
 
-        {!hasModels && (
-          <div className="mb-5">
-            <label className="mb-2 block text-sm font-semibold text-slate-700">
-              Upload Image
-            </label>
+        <div className="mb-5">
+          <label className="mb-2 block text-sm font-semibold text-slate-700">
+            Upload Image
+          </label>
 
-            <div className="flex flex-wrap gap-3">
-              {previews.map((src, i) => (
-                <div
-                  key={i}
-                  className="relative h-20 w-20 overflow-hidden rounded-lg border"
+          <div className="flex flex-wrap gap-3">
+            {previews.map((src, i) => (
+              <div
+                key={i}
+                className="relative h-20 w-20 overflow-hidden rounded-lg border"
+              >
+                <img
+                  src={src}
+                  alt={`preview-${i}`}
+                  className="h-full w-full object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImage(i)}
+                  className="absolute right-1 top-1 rounded bg-black/60 px-1.5 text-xs text-white"
                 >
-                  <img
-                    src={src}
-                    alt={`preview-${i}`}
-                    className="h-full w-full object-cover"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    className="absolute right-1 top-1 rounded bg-black/60 px-1.5 text-xs text-white"
-                  >
-                    x
-                  </button>
-                </div>
-              ))}
+                  x
+                </button>
+              </div>
+            ))}
 
-              {images.length < 4 && (
-                <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-lg border border-dashed text-slate-500 hover:border-slate-400">
-                  <span className="text-xs">Adicionar</span>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    className="hidden"
-                    onChange={onFilesChange}
-                  />
-                </label>
-              )}
-            </div>
-            {errors.images && (
-              <p className="mt-1 text-xs text-red-600">{errors.images}</p>
+            {images.length < 4 && (
+              <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-lg border border-dashed text-slate-500 hover:border-slate-400">
+                <span className="text-xs">Adicionar</span>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  className="hidden"
+                  onChange={onFilesChange}
+                />
+              </label>
             )}
           </div>
-        )}
+          {errors.images && (
+            <p className="mt-1 text-xs text-red-600">{errors.images}</p>
+          )}
+        </div>
 
         <div className="mb-4">
           <label className="mb-1 block text-sm font-semibold text-slate-700">
