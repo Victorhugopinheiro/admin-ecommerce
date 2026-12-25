@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: batch-limit
+expected_outcome: |
+  Prepares only 5 of the 6 folders, each with all its modelos and covers, and says that theWalkingDead-keychain is left; Marvel and dc franchises; no facts or sentences shared between products.

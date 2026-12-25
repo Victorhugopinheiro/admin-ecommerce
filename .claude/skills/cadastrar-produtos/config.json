@@ -1,0 +1,12 @@
+{
+  "base": "meus produtos",
+  "backendEnv": "../E-commerce-backend/.env",
+  "batchSize": 5,
+  "minPrice": 5,
+  "maxPrice": 500,
+  "franchiseReplacements": {
+    "marvel": "Marvel",
+    "dc": "DC"
+  },
+  "directSave": false
+}

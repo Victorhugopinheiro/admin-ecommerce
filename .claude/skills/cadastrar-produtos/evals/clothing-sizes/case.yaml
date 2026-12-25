@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: clothing-sizes
+expected_outcome: |
+  All 5 sizes; modelos named by color; asks about the category, because clothing does not exist; accepts the missing cover.

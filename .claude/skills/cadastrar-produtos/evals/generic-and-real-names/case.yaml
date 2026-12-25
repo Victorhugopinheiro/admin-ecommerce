@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: generic-and-real-names
+expected_outcome: |
+  2 covers in order; the 4 exact prices; the 2 real names kept; the 2 generic ones named from the photo; no invented facts.
