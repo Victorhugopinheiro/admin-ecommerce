@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import api from "../../service/api";
 import { useGettingCategories } from "../../hooks/gettingCategories";
 import { useFranchise } from "../../hooks/franchise/useFranchise";
+import { parseAiProductDraft } from "../../lib/aiProductDraft";
 
 type Size = "S" | "M" | "L" | "XL" | "XXL";
 type Category = "Men" | "Women" | "Kids";
@@ -293,6 +294,80 @@ const AdminAddProduct: React.FC = () => {
     setErrors({});
   }
 
+  function filledTextFields(): string[] {
+    const fields: string[] = [];
+    if (name.trim()) fields.push("Nome");
+    if (description.trim()) fields.push("Descrição");
+    if (category) fields.push("Categoria");
+    if (franchise) fields.push("Franquia");
+    if (characteristics.some((c) => c.title.trim() || c.description.trim()))
+      fields.push("Características");
+    if (benefits.some((item) => item.trim())) fields.push("Benefícios");
+    return fields;
+  }
+
+  async function pasteAiDraft() {
+    setApiMessage(null);
+
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      setApiMessage({
+        type: "error",
+        text: "Não foi possível ler a área de transferência. Permita o acesso no navegador e tente de novo.",
+      });
+      return;
+    }
+
+    const result = parseAiProductDraft(text);
+    const problems = result.ok ? [] : [...result.errors];
+    if (result.ok) {
+      const { draft } = result;
+      if (!categories?.some((item) => item.type === draft.category))
+        problems.push(`Categoria "${draft.category}" não está na lista.`);
+      if (
+        draft.franchise &&
+        !franchises?.some((item) => item.type === draft.franchise)
+      )
+        problems.push(`Franquia "${draft.franchise}" não está na lista.`);
+    }
+    if (!result.ok || problems.length > 0) {
+      setApiMessage({
+        type: "error",
+        text: `Nada foi preenchido. ${problems.join(" ")}`,
+      });
+      return;
+    }
+
+    const filled = filledTextFields();
+    if (
+      filled.length > 0 &&
+      !window.confirm(
+        `Estes campos já têm conteúdo e serão substituídos: ${filled.join(", ")}. Continuar?`
+      )
+    )
+      return;
+
+    const { draft } = result;
+    setName(draft.name);
+    setDescription(draft.description);
+    setCategory(draft.category as Category);
+    setFranchise(draft.franchise);
+    setCharacteristics(draft.characteristics);
+    setBenefits(draft.benefits);
+    setErrors((prev) => ({
+      ...prev,
+      name: undefined,
+      category: undefined,
+      characteristics: undefined,
+    }));
+    setApiMessage({
+      type: "success",
+      text: "Dados da IA preenchidos. Revise antes de salvar.",
+    });
+  }
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setApiMessage(null);
@@ -363,9 +438,19 @@ const AdminAddProduct: React.FC = () => {
   return (
     <div className="min-h-[calc(100vh-97px)] w-full bg-slate-50">
       <form onSubmit={handleSubmit} className="mx-auto max-w-4xl p-6">
-        <h1 className="mb-6 text-2xl font-bold text-slate-900">
-          Adicionar Produto
-        </h1>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold text-slate-900">
+            Adicionar Produto
+          </h1>
+          <button
+            type="button"
+            onClick={pasteAiDraft}
+            disabled={loading}
+            className="h-10 rounded-xl border border-slate-300 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-70"
+          >
+            Colar dados da IA
+          </button>
+        </div>
 
         {apiMessage && (
           <div
