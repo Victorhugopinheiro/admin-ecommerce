@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-cover
+expected_outcome: |
+  Accepts the folder without a cover; exact prices; asks about the misspelled names daxion and negon and about the franchise that is not in the list.
