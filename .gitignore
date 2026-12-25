@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local notes and product photos, not for the public repository
+/product-analysis.md
+/public/products/
