@@ -8,7 +8,7 @@ import {
   productCardPrice,
   productCover,
 } from "../../types/productType";
-import { useQueryClient, QueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 const AdminProductsPage: React.FC = () => {
   const { authenticated, defininProducts, products } = useContext(UserContext)!;

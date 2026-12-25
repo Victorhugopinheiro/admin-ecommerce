@@ -1,25 +1,17 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
-import { BrowserRouter } from 'react-router-dom'
-import { UserProvider } from './context/userContext.tsx'
-import { Bounce, ToastContainer } from 'react-toastify'
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from '@tanstack/react-query'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.tsx";
+import { BrowserRouter } from "react-router-dom";
+import { UserProvider } from "./context/userContext.tsx";
+import { Bounce, ToastContainer } from "react-toastify";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const queryClient = new QueryClient()
+const queryClient = new QueryClient();
 
-
-createRoot(document.getElementById('root')!).render(
-
+createRoot(document.getElementById("root")!).render(
   <>
     <QueryClientProvider client={queryClient}>
-
-
       <ToastContainer
         position="top-right"
         autoClose={5000}
@@ -34,7 +26,6 @@ createRoot(document.getElementById('root')!).render(
         transition={Bounce}
       />
 
-
       <UserProvider>
         <BrowserRouter>
           <StrictMode>
@@ -42,7 +33,6 @@ createRoot(document.getElementById('root')!).render(
           </StrictMode>
         </BrowserRouter>
       </UserProvider>
-
     </QueryClientProvider>
   </>
-)
+);
