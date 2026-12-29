@@ -1,0 +1,19 @@
+# Your local .env points to localhost. It must not reach the build.
+.env
+.env.*
+
+# Rebuilt inside the image
+node_modules
+dist
+
+# Local photos and notes, not for a public image
+public/products
+*.md
+
+# Not needed to build the admin
+.git
+.github
+.husky
+.claude
+.mcp.json
+Dockerfile
